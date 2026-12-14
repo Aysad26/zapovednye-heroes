@@ -1,13 +1,10 @@
-window.heroReady=new Promise(resolve=>{
- const root=document.documentElement,loader=document.getElementById('loader'),canvas=loader.querySelector('canvas'),readout=loader.querySelector('b');
+(()=>{
+ const loader=document.getElementById('loader');
+ if(!loader||!document.documentElement.classList.contains('loading'))return;
+ const canvas=loader.querySelector('canvas'),readout=loader.querySelector('b');
  const still=matchMedia('(prefers-reduced-motion: reduce)');
  const started=performance.now(),ctx=canvas.getContext('2d');
- let released=false;
- const finish=()=>{
-  if(released)return;released=true;
-  root.classList.remove('loading');loader.remove();resolve()
- };
- const safety=setTimeout(finish,16000);
+ const finish=window.openHero;
  try{
  // Build the impression once, with distinct dry bristles and a feathered tip.
  const ink=document.createElement('canvas');ink.width=ink.height=720;
@@ -50,30 +47,18 @@ window.heroReady=new Promise(resolve=>{
   }
   readout.textContent=Math.floor(n)+'%';loader.setAttribute('aria-valuenow',Math.floor(n))
  }
- const items=[...document.images].filter(el=>el.currentSrc||el.src);
- const stories=[...document.querySelectorAll('[data-story]')].map(holder=>{
-  const id=holder.dataset.story,a=new Image(),b=new Image(),original=holder.firstElementChild;
-  a.alt=b.alt='';
-  function swap(){
-   if(still.matches){holder.replaceChildren(original);return}
-   a.src=id==='e'?'a/e-still.png':original.src;b.src='a/'+id+'-story.gif';
-   return Promise.all([a.decode(),b.decode()]).then(()=>{if(!still.matches)holder.replaceChildren(a,b)}).catch(()=>{})
-  }
-  still.addEventListener('change',swap);return swap()
- });
+ const items=[...document.querySelectorAll('header img, .hero img')].filter(el=>el.currentSrc||el.src);
  for(const src of ['a/dry.png','a/tip.png']){
    const sprite=new Image();sprite.src=src;items.push(sprite)
  }
  const jobs=items.map(img=>img.decode());
- if(!still.matches)for(let img of document.querySelectorAll('[data-loop]')){
-   const next=new Image();next.src='a/'+img.dataset.loop+'.webp';jobs.push(next.decode())
- }
- jobs.push(...stories,document.fonts.load('600 18px Onest'),document.fonts.load('800 32px Cond'));
+
+ jobs.push(document.fonts.load('600 18px Onest'),document.fonts.load('800 32px Cond'));
  let done=0,display=0,previous=started;
  for(const job of jobs)Promise.resolve(job).then(()=>done++,()=>done++);
  function step(now){
-  if(released)return;
-  let elapsed=now-started,dt=Math.min(60,now-previous);previous=now;
+  if(!loader.isConnected)return;
+  const dt=Math.min(60,now-previous);previous=now;
   let goal=100*done/jobs.length;
   if(still.matches)display=goal;
   else display=Math.min(goal,display+dt*.081,display+(goal-display)*Math.min(1,dt/84)+dt*.008);
@@ -81,10 +66,66 @@ window.heroReady=new Promise(resolve=>{
   paint(display);
   if(display<100)requestAnimationFrame(step);
   else{
-   clearTimeout(safety);
    setTimeout(()=>{loader.classList.add('fading');setTimeout(finish,still.matches?0:280)},still.matches?0:175)
   }
  }
  paint(0);requestAnimationFrame(step)
  }catch(e){finish()}
-})
+})();
+
+// Keep the full still visible until both photographic layers are ready.
+// The motion below the fold should never hold up the opening collage.
+window.heroReady.then(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const cards=[...document.querySelectorAll('[data-story]')];
+ const preload=new Map(),mount=new Map();
+ const prepare=holder=>{
+   if(reduced.matches || preload.has(holder))return;
+   const base=new Image(),gif=new Image(),id=holder.dataset.story;
+   base.alt=gif.alt='';
+   base.fetchPriority=gif.fetchPriority='low';
+   base.decoding=gif.decoding='async';
+   base.src='a/'+id+'-still.png?v=7';
+   gif.src='a/'+id+'-story.gif?v=7';
+   const ready=Promise.all([base.decode(),gif.decode()]).then(()=>[base,gif]).catch(()=>{
+     if(preload.get(holder)===ready)preload.delete(holder);
+     return null;
+   });
+   preload.set(holder,ready);
+ };
+ // Start each loop with the card in view. GIFs have independent, non-equal cycles.
+ const show=async holder=>{
+   if(reduced.matches || mount.has(holder))return;
+   prepare(holder);
+   const original=holder.firstElementChild;
+   mount.set(holder,original);
+   const requested=preload.get(holder);
+   const pair=await requested;
+   if(pair && preload.get(holder)!==requested)return;
+   if(!pair){if(!preload.has(holder))mount.delete(holder);return}
+   if(!reduced.matches && mount.has(holder))holder.replaceChildren(...pair);
+ };
+ let near,visible;
+ function watch(){
+   if(reduced.matches){
+     near?.disconnect();visible?.disconnect();
+     for(const [holder,original] of mount)holder.replaceChildren(original);
+     mount.clear();preload.clear();
+     return;
+   }
+   if(!('IntersectionObserver' in window)){cards.forEach(show);return}
+   near=new IntersectionObserver(entries=>{
+     for(const entry of entries)if(entry.isIntersecting){
+       prepare(entry.target);near.unobserve(entry.target);
+     }
+   },{rootMargin:matchMedia('(max-width:1030px)').matches?'200px 0px':'500px 0px'});
+   visible=new IntersectionObserver(entries=>{
+     for(const entry of entries)if(entry.intersectionRatio>=.24){
+       show(entry.target);visible.unobserve(entry.target);
+     }
+   },{threshold:.24});
+   for(const holder of cards){near.observe(holder);visible.observe(holder)}
+ }
+ reduced.addEventListener('change',watch);
+ watch();
+});

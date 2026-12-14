@@ -132,6 +132,7 @@ $('#start').onclick=()=>{
 // Use pre-rendered alpha frames. Leave the static photographs in place until decoded.
 for(const photo of all('[data-loop]')){
  const still=photo.src,loop=new Image();
+ loop.fetchPriority="low";
  async function swap(){
    if(reduce.matches){photo.src=still;return}
    loop.src='a/'+photo.dataset.loop+'.webp';

@@ -146,11 +146,12 @@ aside p {margin-top:21rem;color:#373a3b}
 
 @media (max-width:1030px) {
   .bar .marks {gap:9rem}
-  .bar .brand {width:171rem;height:24rem}
-  .bar .brand img {width:211rem;top:-13rem}
+  .bar .brand {width:157rem;height:22rem}
+  .bar .brand img {width:194rem;top:-12rem}
   .bar .mts {display:flex;margin:0;width:106rem;gap:5rem;white-space:normal;line-height:1.13;font-size:9.5rem}
   .bar .mts img {width:26rem;flex-shrink:0}
   .bar #menu {font-size:13rem;padding:0 10rem}
+  .bar #menu[aria-expanded=true] {padding-inline:6rem}
   .bar {height:69rem}
 }
 @media(min-width:710px) and (max-width:1030px) {

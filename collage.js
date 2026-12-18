@@ -69,14 +69,34 @@ async function cranes(){
  })
  }
 }
+// Anchor the roots and the entire face. Only the loose ends move.
+async function breeze(){
+ const holder=get('.woman'),layers=[...holder.querySelectorAll('img')];
+ try{await Promise.all(layers.map(img=>img.decode()))}catch{return ()=>{}}
+ const paper=document.createElement('canvas'),source=surface(paper,500,669,1);
+ for(const img of layers)source.drawImage(img,0,0,500,669);
+ const ctx=overlay('.woman',500,669,'hair');
+ ctx.drawImage(paper,0,0);
+ holder.classList.add('breeze');
+ return t=>{
+   ctx.clearRect(0,0,177,260);
+   ctx.save();ctx.beginPath();ctx.rect(0,0,177,260);ctx.clip();
+   for(let x=0;x<177;x++){
+     const u=(177-x)/140;
+     const dy=u*u*(2.5*sin(t*1.12-.72*u)+.7*sin(t*1.81-.44*u));
+     ctx.drawImage(paper,x,0,1,260,x,dy,1,260);
+   }
+   ctx.restore()
+ }
+}
 async function run(){
  const grass=[meadow(false),meadow(true)];grass.forEach(fn=>fn(0));
  if(reduce.matches)return;
- const birds=await cranes(),loops=[...grass,birds];
+ const birds=await cranes(),loops=[...grass,birds,await breeze()];
  let playing=false,raf=0,start=0,time=0,prev=-100;
  function frame(now){
  if(!playing)return;
- raf=requestAnimationFrame(frame);if(now-prev<29)return;
+ raf=requestAnimationFrame(frame);if(now-prev<15)return;
  prev=now;time=(now-start)/1000;loops.forEach(f=>f(time))
  }
  function toggle(on){

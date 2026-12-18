@@ -129,17 +129,6 @@ $('#start').onclick=()=>{
  }
  }$('.test').scrollIntoView({block:'center'})
 }
-// Use pre-rendered alpha frames. Leave the static photographs in place until decoded.
-for(const photo of all('[data-loop]')){
- const still=photo.src,loop=new Image();
- loop.fetchPriority="low";
- async function swap(){
-   if(reduce.matches){photo.src=still;return}
-   loop.src='a/'+photo.dataset.loop+'.webp';
-   try{await loop.decode();if(!reduce.matches)photo.src=loop.src}catch{}
- }
- reduce.addEventListener('change',swap);swap()
-}
 async function landscape(){
  const map=$('#about>img:last-child'),brush=new Image();brush.src='a/dry.png';
  if(reduce.matches)return;

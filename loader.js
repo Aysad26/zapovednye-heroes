@@ -76,6 +76,8 @@
 // Keep the full still visible until both photographic layers are ready.
 // The motion below the fold should never hold up the opening collage.
 window.heroReady.then(()=>{
+ // Optional review version: compare still cards with the existing card loops.
+ if(new URLSearchParams(location.search).get('motion')==='calm')return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const cards=[...document.querySelectorAll('[data-story]')];
  const preload=new Map(),mount=new Map();

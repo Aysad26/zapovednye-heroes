@@ -69,34 +69,10 @@ async function cranes(){
  })
  }
 }
-function blinking(selector,profile){
- const c=overlay(selector,profile?235:500,profile?287:669,'eyes');
- const eyes=profile?[[105.9,42,10.6,3,-2.5,2.1,97]]:[[196,156,34,-3,-9.6,2.4,97],[260,149,45,-3,-11,2.6,126]];
- let drawing=false;
- return t=>{
- const u=t%(profile?14.8:17.2);
- const dt=Math.min(...(profile?[5.1,12.4]:[3.32,9.76,14.45]).map(start=>u>=start?u-start:Infinity));
- if(dt>.213&&!drawing)return;
- c.clearRect(0,0,c.canvas.width,c.canvas.height);drawing=false;
- if(dt>.213)return;
- const q=dt<.075?sin(dt/.075*PI/2):dt<.102?1:cos((dt-.102)/.111*PI/2);
- drawing=true;
- for(let [x,y,w,s,h,b,tone] of eyes){
- c.save();c.translate(x,y);c.transform(1,s/w,0,1,0,0);
- const gray=n=>'rgb('+n+','+n+','+n+')',grad=c.createLinearGradient(0,h-2,0,b+2);
- grad.addColorStop(0,gray(tone-26));grad.addColorStop(.64,gray(tone+19));grad.addColorStop(1,gray(tone-15));
- c.fillStyle=grad;c.globalAlpha=min(1,q*2.7);c.beginPath();
- c.moveTo(0,0);c.bezierCurveTo(.23*w,1.24*h,.56*w,1.29*h,w,0);
- const lid=(1-q)*h+q*b;
- c.bezierCurveTo(.68*w,1.42*lid,.24*w,1.35*lid,0,0);c.fill();
- c.strokeStyle=gray(tone-63);c.lineWidth=profile?1.15:2.05;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.24*w,1.35*lid,.68*w,1.42*lid,w,0);c.stroke();c.restore()
- }
- }
-}
 async function run(){
  const grass=[meadow(false),meadow(true)];grass.forEach(fn=>fn(0));
  if(reduce.matches)return;
- const birds=await cranes(),loops=[...grass,birds,blinking('.woman',false),blinking('.note',true)];
+ const birds=await cranes(),loops=[...grass,birds];
  let playing=false,raf=0,start=0,time=0,prev=-100;
  function frame(now){
  if(!playing)return;

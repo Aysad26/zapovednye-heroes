@@ -31,7 +31,7 @@ html{font-size:min(.25641vw,1.4px)}body{font-size:16rem}.wrap,body main section 
 @keyframes rise{from{opacity:0;transform:translateY(7%) scale(.91)}to{opacity:1;transform:none}}
 @keyframes portrait{from{opacity:0;transform:translateY(6%)}to{opacity:1;transform:none}}
 @keyframes riverIn{from{opacity:0;transform:translateY(12%) scale(.96)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.birds,.eyes,.water{display:none}}
+@media(prefers-reduced-motion:reduce){.birds,.water{display:none}}
 .person>img{width:100%;display:block}.person>img+img{position:absolute;inset:0}.person{isolation:isolate}
 #loader{display:none}.loading{overflow:hidden;scrollbar-gutter:stable}.loading #loader{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:#e6edc4;color:#244b37;transition:opacity .28s ease;font:600 clamp(16px,1.3vw,22px) Onest,sans-serif;letter-spacing:-.03em}.loading #loader.fading{opacity:0;pointer-events:none}
 #loader canvas,#loader span{grid-area:1/1}#loader canvas{width:min(330px,74vw,65vh);height:auto}#loader b{font-variant-numeric:tabular-nums;font-weight:600}.loading .scene>*{animation-play-state:paused!important}.loading .paint{visibility:hidden}
@@ -69,3 +69,15 @@ html{font-size:min(.25641vw,1.4px)}body{font-size:16rem}.wrap,body main section 
 @media (max-width:1030px){
  #quiz>.paint{top:22rem;bottom:auto}
 }
+
+/* Homepage review: keep the original photograph and straight top/sides.
+   Only the lower contour uses the real dry-brush alpha. */
+#suggest .photo{--photo-edge:url(a/crop-suggest.png)}
+#podcast .photo{--photo-edge:url(a/crop-podcast.png)}
+#suggest .photo > img:last-child,
+#podcast .photo > img:last-child {
+ border-radius:0;
+ -webkit-mask:var(--photo-edge) center / 100% 100% no-repeat;
+ mask:var(--photo-edge) center / 100% 100% no-repeat;
+}
+#suggest .photo > .paint{display:none}

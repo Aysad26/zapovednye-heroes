@@ -72,14 +72,18 @@ async function cranes(){
 // Move Bézier handles in the vector layer, with less travel at the roots.
 function breeze(){
  const locks=[...scene.querySelectorAll('[data-lock]')].map((group,i)=>{
+   // A short crown curl catches less wind than the long, free ends.
+   const travel=[2.6,3.8,5.2,4.7,3.6][i], lag=[0,.12,.26,.38,.55][i];
    const paths=[...group.children].map(path=>{
      const d=path.getAttribute('d'), coords=d.match(/[0-9]+/g).map(Number);
      const weights=coords.map((v,k)=>k%2?Math.min(1,Math.max(0,((i?191:257)-coords[k-1])/(i?130:122))):0);
      return {path,d,weights}
    });
    return t=>{
-     const phase=t*1.35-i*.27;
-     const sway=reduce.matches?0:(5.6*sin(phase)+1.2*sin(phase*1.72+.35))*(i===0?.85:i===4?.8:1);
+     const time=t-lag;
+     const wind=.84+.11*sin(.39*time)+.05*sin(.67*time+.7);
+     const phase=.96*time+.17*sin(.48*time);
+     const sway=reduce.matches?0:travel*wind*(.9*sin(phase)+.1*sin(1.63*time-i*.12));
      for(const {path,d,weights} of paths){
        let j=0;
        path.setAttribute('d',d.replace(/[0-9]+/g,v=>(+v+weights[j++]*sway).toFixed(2)))

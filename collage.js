@@ -69,30 +69,29 @@ async function cranes(){
  })
  }
 }
-// Anchor the roots and the entire face. Only the loose ends move.
-async function breeze(){
- const holder=get('.woman'),layers=[...holder.querySelectorAll('img')];
- try{await Promise.all(layers.map(img=>img.decode()))}catch{return ()=>{}}
- const paper=document.createElement('canvas'),source=surface(paper,500,669,1);
- for(const img of layers)source.drawImage(img,0,0,500,669);
- const ctx=overlay('.woman',500,669,'hair');
- ctx.drawImage(paper,0,0);
- holder.classList.add('breeze');
- return t=>{
-   ctx.clearRect(0,0,177,260);
-   ctx.save();ctx.beginPath();ctx.rect(0,0,177,260);ctx.clip();
-   for(let x=0;x<177;x++){
-     const u=(177-x)/140;
-     const dy=u*u*(2.5*sin(t*1.12-.72*u)+.7*sin(t*1.81-.44*u));
-     ctx.drawImage(paper,x,0,1,260,x,dy,1,260);
+// Move Bézier handles in the vector layer, with less travel at the roots.
+function breeze(){
+ const locks=[...scene.querySelectorAll('[data-lock]')].map((group,i)=>{
+   const paths=[...group.children].map(path=>{
+     const d=path.getAttribute('d'), coords=d.match(/[0-9]+/g).map(Number);
+     const weights=coords.map((v,k)=>k%2?Math.min(1,Math.max(0,((i?191:257)-coords[k-1])/(i?130:122))):0);
+     return {path,d,weights}
+   });
+   return t=>{
+     const phase=t*1.35-i*.27;
+     const sway=reduce.matches?0:(5.6*sin(phase)+1.2*sin(phase*1.72+.35))*(i===0?.85:i===4?.8:1);
+     for(const {path,d,weights} of paths){
+       let j=0;
+       path.setAttribute('d',d.replace(/[0-9]+/g,v=>(+v+weights[j++]*sway).toFixed(2)))
+     }
    }
-   ctx.restore()
- }
+ });
+ return t=>locks.forEach(move=>move(t))
 }
 async function run(){
  const grass=[meadow(false),meadow(true)];grass.forEach(fn=>fn(0));
  if(reduce.matches)return;
- const birds=await cranes(),loops=[...grass,birds,await breeze()];
+ const birds=await cranes(),loops=[...grass,birds,breeze()];
  let playing=false,raf=0,start=0,time=0,prev=-100;
  function frame(now){
  if(!playing)return;

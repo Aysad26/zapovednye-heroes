@@ -87,48 +87,6 @@ document.addEventListener('click',e=>{
  if(n==='Поиск'){show(n,'<input type="search" placeholder="Поиск по разделам" aria-label="Поиск по разделам"><div id="results"></div>');let s=$('input');s.oninput=()=>$('#results').innerHTML=sections.filter(([k])=>k.toLowerCase().includes(s.value.trim().toLowerCase())).map(([k,id])=>'<a href="#'+id+'">'+k+' ↗</a>').join('')||'Раздел не найден';s.oninput();s.focus();return}
  show(n,({Редакция:'<p>Редакция проекта «Герои Заповедного дела» собирает и проверяет истории о людях, которые сохраняют природу России.</p><a href="#suggest">Как предложить героя →</a>','О проекте':'<p>Проект фонда «Заповедное посольство» к 110-летию заповедной системы России.</p><a href="#heroes">Познакомиться с героями →</a>',Подкаст:'<img src="a/pod.png" alt=""><p>Герои Заповедного дела</p><p>Аудиозаписи выпусков пока не подключены.</p>',Войти:'<p>В демонстрационной версии вход в личный кабинет недоступен. Тест можно пройти без регистрации.</p><a href="#quiz">Найти своего героя →</a>','Предложить героя':'<p>Для отправки истории нужен вход в личный кабинет. Подготовьте рассказ, фотографии и источники.</p><button class="btn" data-show="Войти">Войти ↗</button>'})[n])
 });
-const questions=[
-['Где вам хотелось бы провести рабочий день?','В лесу','В экспедиции','В лаборатории'],
-['Что вы возьмёте на тропу?','Блокнот','Рацию','Путеводитель'],
-['Чем займётесь на рассвете?','Подсчитаю птиц','Обойду участок','Покажу группе следы'],
-['Что для вас интереснее?','Найти закономерность','Решить задачу на месте','Объяснить сложное'],
-['Как сохраните впечатления?','Запишу наблюдения','Отмечу маршрут','Соберу фоторепортаж'],
-['Куда отправитесь после дождя?','К ручью с пробирками','Проверить настил','К детям на занятие'],
-['Какая работа вам ближе?','С данными','На местности','С людьми'],
-['Как вы любите учиться?','Читаю исследования','Пробую на практике','Обсуждаю с другими'],
-['Что изучите на карте?','Границы ареалов','Трудные участки','Места для экскурсий'],
-['Что вас больше обрадует?','Новый вид в списке','Безопасная тропа','Интерес школьников'],
-['Что снимете на камеру?','Цветение орхидеи','Звериную тропу','Жизнь команды'],
-['Что покажете друзьям?','Гербарий','Полевой лагерь','Музей природы'],
-['С чего начнёте новый проект?','Сформулирую вопрос','Соберу снаряжение','Позову единомышленников'],
-['Какой навык хотите освоить?','Распознавать голоса птиц','Читать следы','Вести экскурсии'],
-['Чем займётесь зимой?','Сравню данные за год','Пройду лыжный маршрут','Проведу встречу'],
-['Что вам чаще поручают?','Проверять факты','Принимать решения','Обучать новичков'],
-['Что привезёте из экспедиции?','Дневник наблюдений','Новую карту троп','Сюжет для фильма'],
-['Каким будет ваш следующий день?','За микроскопом','В дозоре','С группой на тропе']];
-let step=0,answers=[],started=false,choice=0;
-function quiz(){
- $('.progress span').textContent=started?'Вопрос':'Пример вопроса';$('.progress b').textContent=(step+1)+' из 18';
- $('.track').innerHTML=questions.map((_,j)=>'<u class="'+(j<=step?'done':'')+'"></u>').join('');
- if(step)$('h3').textContent=questions[step][0];
- $('.options').innerHTML=questions[step].slice(1).map((a,i)=>'<button aria-pressed="'+(choice===i)+'">'+(step?'':'<img alt="" src="a/'+['forest','trip','lab'][i]+'.png">')+'<span>'+a+'</span></button>').join('');
- all('.options button').forEach((b,i)=>b.onclick=()=>{choice=i;all('.options button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(started)$('#next').disabled=false})
-}
-quiz();
-const initial=$('.test').innerHTML;
-$('#start').onclick=()=>{
- if(!started){
- started=true;quiz();$('.test').insertAdjacentHTML('beforeend','<button class="btn primary" id="next">Далее →</button>');
- $('#next').onclick=()=>{
- answers.push(step?choice:[1,2,0][choice]);step++;choice=-1;
- if(step===18){
- let scores=roles.map((_,j)=>answers.filter(a=>a===j).length),i=scores.indexOf(Math.max(...scores));show('Ваше направление — '+roles[i].toLowerCase(),profile(i));
- step=0;started=false;answers=[];choice=0;$('.test').innerHTML=initial;quiz();return
- }
- quiz();$('#next').disabled=true;if(step===17)$('#next').textContent='Результат →'
- }
- }$('.test').scrollIntoView({block:'center'})
-}
 async function landscape(){
  const map=$('#about>img:last-child'),brush=new Image();brush.src='a/dry.png';
  if(reduce.matches)return;

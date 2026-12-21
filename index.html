@@ -12,7 +12,7 @@
    const limit=setTimeout(window.openHero,16000);
  });
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Герои Заповедного дела</title><link rel="stylesheet" href="style.css?v=10"><link rel="preload" href="a/onest.ttf" as="font" crossorigin><script defer src="loader.js?v=9" onerror="window.openHero()"></script><script defer src="main.js?v=9"></script><script defer src="collage.js?v=11"></script></head>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Герои Заповедного дела</title><link rel="stylesheet" href="style.css?v=10"><link rel="preload" href="a/onest.ttf" as="font" crossorigin><script defer src="loader.js?v=9" onerror="window.openHero()"></script><script defer src="main.js?v=10"></script><script defer src="collage.js?v=11"></script></head>
 <body id="top"><div id="loader" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas width="720" height="720"></canvas><span>Загрузка <b>0%</b></span></div>
 <header><div class="wrap bar">
 <div class="marks"><a href="#top" class="brand"><img src="a/logo.png" alt="Заповедное посольство и Движение друзей заповедных островов"></a><span class="mts"><img src="a/mts.png" alt="">При поддержке МТС</span></div>
@@ -84,8 +84,11 @@
 <button data-show="Инспекторы"><span class="art"><span class="paint print-gold" aria-hidden="true"></span><span class="person" data-portrait="i"><img src="a/i.png" alt=""></span></span><strong>Инспекторы<i>↗</i></strong>Охраняют заповедные территории</button>
 <button data-show="Просветители"><span class="art"><span class="paint print-brush" aria-hidden="true"></span><span class="person" data-portrait="e"><img src="a/e.png" alt=""></span></span><strong>Просветители<i>↗</i></strong>Помогают больше узнать о природе</button>
 </div><button class="catalog" data-show="Весь каталог">Весь каталог <i>↗</i></button></section>
-<section id="quiz"><span class="paint print-small" aria-hidden="true"></span><div class="wrap"><div><h2><img src="a/find.png" alt="Найти своего героя"></h2><p>18 вопросов о ваших интересах и о том, как вам нравится действовать. В конце — история героя, с которым у вас много общего.</p><div class="actions"><button class="btn" id="start">Пройти тест <i>→</i></button>Без регистрации</div></div>
-<div class="test"><div class="progress"><span>Пример вопроса</span><b>1 из 18</b></div><div class="track"></div><h3><picture><source media="(max-width:1030px)" srcset="a/questionM.png"><img src="a/question.png" alt="Где вам хотелось бы провести рабочий день?"></picture><span>Где вам хотелось бы провести рабочий день?</span></h3><div class="options"></div></div></div></section>
+<section id="quiz"><span class="paint print-small" aria-hidden="true"></span><div class="wrap"><div><h2><img src="a/find.png" alt="Найти своего героя"></h2><p>18 вопросов о ваших интересах и о том, как вам нравится действовать. В конце — история героя, с которым у вас много общего.</p><div class="actions"><a class="btn" href="test/">Пройти тест <i aria-hidden="true">→</i></a>Без регистрации</div></div>
+<picture style="display:block;width:100%;min-width:0">
+<source media="(max-width:1030px)" srcset="a/quiz-preview-mobile.webp" width="692" height="772">
+<img src="a/quiz-preview.webp" width="1890" height="914" style="width:100%;height:auto" loading="lazy" alt="Пример вопроса. Где вам хотелось бы провести рабочий день? В лесу, в экспедиции или в лаборатории.">
+</picture></div></section>
 <section id="suggest"><div class="wrap"><h2><picture><source media="(max-width:1030px)" srcset="a/giveM.png"><img src="a/give.png" alt="Предложить героя"></picture><span>Предложить героя</span></h2><p>Расскажите о человеке, который помог сохранить природу. Подать историю можно самостоятельно или от команды, в том числе от клуба ДЗО.</p>
 <div class="photo"><span class="paint print-small" aria-hidden="true"></span><img src="a/team.png" style="aspect-ratio:551/385" loading="lazy" decoding="async" alt="Команда за изучением карты"></div>
 <ol><li><b>Соберите материалы</b>Живой эпизод, фотографии и источники</li><li><b>Отправьте заявку</b>Из личного кабинета</li><li><b>Дождитесь проверки</b>Редакция свяжется с вами по заявке</li></ol><button class="btn primary" data-show="Предложить героя">Предложить героя <i>→</i></button></div></section>
